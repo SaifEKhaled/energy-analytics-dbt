@@ -20,3 +20,6 @@ dbt_project/logs/
 # Editors
 .vscode/
 .idea/
+
+# Data Generatedg
+ingestion/raw_data/
