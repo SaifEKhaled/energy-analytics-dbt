@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# dbt
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+~/.dbt/
+
+# Environment / secrets
+.env
+*.env
+
+# OS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
