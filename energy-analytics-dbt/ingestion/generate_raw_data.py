@@ -62,6 +62,12 @@ def generate(start_date: datetime, days: int, filename: str, corrupt: bool = Tru
                 mult = hourly_multiplier(hour, ts.weekday())
                 noise = random.gauss(1.0, 0.03)
                 demand_mw = round(base * mult * noise, 2)
+                
+                # Intentionally inject messiness -> gives dbt tests something to catch
+                if corrupt and random.random() < 0.01:
+                    demand_mw = None  # missing reading
+                elif corrupt and random.random() < 0.002:
+                    demand_mw = -abs(demand_mw)  # bad sensor value
 
                 rows.append({
                     "reading_timestamp": ts.isoformat(),
