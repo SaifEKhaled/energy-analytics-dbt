@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Landing zone tables, loaded as-is from ingestion scripts with no transformation."
+    schema: raw
+    tables:
+      - name: energy_demand
+        description: "Hourly electricity demand readings by Italian region, landed untyped from CSV."
+        loaded_at_field: _ingested_at
+        columns:
+          - name: reading_timestamp
+            description: "ISO timestamp string of the hourly reading, as provided by source."
+          - name: region_name
+            description: "Italian region name, free text."
+          - name: demand_mw
+            description: "Demand in megawatts, stored as text in raw layer -- casted in staging."
+          - name: source
+            description: "Identifier for which data source/simulator produced this row."
