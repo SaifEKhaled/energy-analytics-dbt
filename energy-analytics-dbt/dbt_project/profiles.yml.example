@@ -1,0 +1,15 @@
+# Copy this to ~/.dbt/profiles.yml (dbt's global config location).
+# Never commit real credentials -- this file is .example so it's safe to check in.
+
+energy_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: "{{ env_var('PGPORT', '5432') | as_number }}"
+      user: "{{ env_var('PGUSER', 'dbt_user') }}"
+      password: "{{ env_var('PGPASSWORD', 'dbt_pass') }}"
+      dbname: "{{ env_var('PGDATABASE', 'energy_dw') }}"
+      schema: dbt_dev
+      threads: 4
