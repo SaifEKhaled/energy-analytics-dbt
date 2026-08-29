@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: dim_region
+    description: "One row per Italian region. Dimension table for the star schema."
+    columns:
+      - name: region_key
+        description: "Surrogate key, hash of region_name."
+        tests:
+          - unique
+          - not_null
+      - name: region_name
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_daily_regional_demand
+    description: >
+      Fact table, grain = one row per (reading_date, region_key, demand_period).
+      Powers the daily demand dashboard.
+    columns:
+      - name: region_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+
+      - name: reading_date
+        tests:
+          - not_null
+
+      - name: demand_period
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['peak', 'off_peak']
+
+      - name: avg_demand_mw
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+      - name: pct_missing_readings
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+              inclusive: true
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - reading_date
+            - region_key
+            - demand_period
