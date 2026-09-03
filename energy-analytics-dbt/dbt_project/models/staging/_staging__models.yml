@@ -9,22 +9,23 @@ models:
         tests:
           - not_null
 
-      - name: region_name
-        description: "Italian region name."
-        tests:
-          - not_null
-          - accepted_values:
-              values:
-                - Lombardia
-                - Lazio
-                - Campania
-                - Sicilia
-                - Veneto
-                - Piemonte
-                - Emilia-Romagna
-                - Puglia
-                - Toscana
-                - Calabria
+  - name: region_name
+    description: "Italian region name."
+    tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values:
+              - Lombardia
+              - Lazio
+              - Campania
+              - Sicilia
+              - Veneto
+              - Piemonte
+              - Emilia-Romagna
+              - Puglia
+              - Toscana
+              - Calabria
 
       - name: demand_mw
         description: "Demand in megawatts. Can be null (missing reading) -- see is_missing_reading flag."

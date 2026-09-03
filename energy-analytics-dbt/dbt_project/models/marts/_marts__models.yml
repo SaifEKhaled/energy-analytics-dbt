@@ -35,17 +35,20 @@ models:
         tests:
           - not_null
           - accepted_values:
+            arguments:
               values: ['peak', 'off_peak']
 
       - name: avg_demand_mw
         tests:
           - dbt_utils.accepted_range:
+            arguments:
               min_value: 0
               inclusive: true
 
       - name: pct_missing_readings
         tests:
           - dbt_utils.accepted_range:
+            arguments:
               min_value: 0
               max_value: 100
               inclusive: true
