@@ -87,7 +87,7 @@ def generate(start_date: datetime, days: int, filename: str, corrupt: bool = Tru
 
 
 if __name__ == "__main__":
-    # Generate ~90 days of hourly data across 10 regions = ~21,600 rows
+    random.seed(42)  # deterministic output -- same data every run, for reproducible CI
     generate(
         start_date=datetime(2026, 5, 1),
         days=90,
