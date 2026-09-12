@@ -25,3 +25,4 @@ Thumbs.db
 
 # Virtualenv
 ingestion/energe-env/
+ingestion/raw_data/
