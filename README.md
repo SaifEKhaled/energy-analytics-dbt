@@ -94,13 +94,11 @@ flowchart LR
 - [DONE] Intermediate business transformations
 - [DONE] Star schema analytics mart
 - [DONE] Custom data quality test
-- [NOT YET] GitHub Actions CI pipeline
+- [DONE] GitHub Actions CI pipeline
 - [NOT YET] Hosted dbt documentation
 - [NOT YET] BI dashboard
 
-**Note on data quality test:** 
-
-`assert_no_severely_incomplete_days` occasionally
+**Note on data quality test:** `assert_no_severely_incomplete_days` occasionally
 fails on 1 out of ~360 (day, region, period) buckets — expected, given the
 generator's ~1% per-hour missing-reading rate applied across 12-hour buckets.
 This is the test doing its job: flagging genuinely incomplete data rather than
