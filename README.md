@@ -85,6 +85,8 @@ flowchart LR
 - GitHub Actions
 
 ---
+[Live dbt docs](https://saifekhaled.github.io/energy-analytics-dbt/)** — browse the models, lineage graph, and tests
+---
 
 ## Project Status
 
@@ -95,7 +97,7 @@ flowchart LR
 - [DONE] Star schema analytics mart
 - [DONE] Custom data quality test
 - [DONE] GitHub Actions CI pipeline
-- [NOT YET] Hosted dbt documentation
+- [DONE] Hosted dbt documentation
 - [NOT YET] BI dashboard
 
 **Note on data quality test:** `assert_no_severely_incomplete_days` occasionally
