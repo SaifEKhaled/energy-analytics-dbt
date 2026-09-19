@@ -31,5 +31,15 @@ services:
     depends_on:
       - postgres
 
+
+  metabase:
+    image: metabase/metabase:latest
+    container_name: energy_dw_metabase
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+
 volumes:
   pg_data:
