@@ -98,7 +98,7 @@ flowchart LR
 - [DONE] Custom data quality test
 - [DONE] GitHub Actions CI pipeline
 - [DONE] Hosted dbt documentation
-- [NOT YET] BI dashboard
+- [DONE] BI dashboard
 
 **Note on data quality test:** `assert_no_severely_incomplete_days` occasionally
 fails on 1 out of ~360 (day, region, period) buckets — expected, given the
