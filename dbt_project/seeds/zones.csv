@@ -1,0 +1,7 @@
+zone_code,zone_name,regions,is_island
+NORD,North,"Valle d'Aosta, Piemonte, Liguria, Lombardia, Trentino-Alto Adige, Veneto, Friuli-Venezia Giulia, Emilia-Romagna",false
+CNOR,Centre-North,"Toscana, Umbria, Marche",false
+CSUD,Centre-South,"Lazio, Abruzzo, Campania",false
+SUD,South,"Molise, Puglia, Basilicata, Calabria",false
+SICI,Sicily,Sicilia,true
+SARD,Sardinia,Sardegna,true

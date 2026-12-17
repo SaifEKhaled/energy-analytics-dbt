@@ -1,0 +1,8 @@
+version: 2
+
+seeds:
+  - name: zones
+    description: "Italian bidding zones as they were in 2015-2020 (Calabria moved to its own zone in 2021)."
+    columns:
+      - name: zone_code
+        data_tests: [unique, not_null]

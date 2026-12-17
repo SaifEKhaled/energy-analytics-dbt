@@ -2,18 +2,33 @@ version: 2
 
 sources:
   - name: raw
-    description: "Landing zone tables, loaded as-is from ingestion scripts with no transformation."
+    description: "Landing tables, loaded as-is by the ingestion scripts."
     schema: raw
     tables:
-      - name: energy_demand
-        description: "Hourly electricity demand readings by Italian region, landed untyped from CSV."
-        loaded_at_field: _ingested_at
+      - name: opsd_it_hourly
+        description: >
+          Hourly ENTSO-E transparency data for Italy from Open Power System Data
+          (release 2020-10-06), one row per timestamp, area and variable. Every
+          column is text; empty strings are missing values.
+        loaded_at_field: "_ingested_at::timestamptz"
         columns:
-          - name: reading_timestamp
-            description: "ISO timestamp string of the hourly reading, as provided by source."
-          - name: region_name
-            description: "Italian region name, free text."
-          - name: demand_mw
-            description: "Demand in megawatts, stored as text in raw layer -- casted in staging."
-          - name: source
-            description: "Identifier for which data source/simulator produced this row."
+          - name: utc_timestamp
+            description: "Start of the hour, ISO 8601 in UTC."
+            data_tests: [not_null]
+          - name: area
+            description: "IT for the national total or a bidding zone code."
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [IT, NORD, CNOR, CSUD, SUD, SICI, SARD]
+          - name: variable
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [load_actual, load_forecast, price_day_ahead, solar_generation, wind_generation]
+          - name: value
+            description: "MW for load and generation, EUR/MWh for price. Empty when missing."
+        data_tests:
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns: [utc_timestamp, area, variable]

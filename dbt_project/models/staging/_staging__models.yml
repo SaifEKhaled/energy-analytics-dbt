@@ -1,46 +1,26 @@
 version: 2
 
 models:
-  - name: stg_energy_demand
-    description: "Typed, one-row-per-reading staging model over raw.energy_demand."
+  - name: stg_opsd__hourly
+    description: "Typed hourly series, one row per hour and area (IT or a bidding zone)."
     columns:
-      - name: reading_ts
-        description: "Hourly UTC timestamp of the reading."
-        tests:
-          - not_null
-
-      - name: region_name
-        description: "Italian region name."
-        tests:
+      - name: ts_utc
+        data_tests: [not_null]
+      - name: area
+        data_tests: [not_null]
+      - name: load_mw
+        description: "Actual load in MW. Null when the source has no value (see is_missing_load)."
+      - name: price_eur_mwh
+        description: "Day-ahead price of the zone. Null for the national total."
+      - name: is_missing_load
+        data_tests: [not_null]
+      - name: is_negative_load
+        data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values:
-                  - Lombardia
-                  - Lazio
-                  - Campania
-                  - Sicilia
-                  - Veneto
-                  - Piemonte
-                  - Emilia-Romagna
-                  - Puglia
-                  - Toscana
-                  - Calabria
-
-      - name: demand_mw
-        description: "Demand in megawatts. Can be null (missing reading) -- see is_missing_reading flag."
-
-      - name: is_missing_reading
-        tests:
-          - not_null
-
-      - name: is_negative_reading
-        tests:
-          - not_null
-
-    tests:
+                values: [false]
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
-            combination_of_columns:
-              - reading_ts
-              - region_name
+            combination_of_columns: [ts_utc, area]

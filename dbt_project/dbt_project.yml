@@ -1,5 +1,5 @@
 name: 'energy_analytics'
-version: '1.0.0'
+version: '2.0.0'
 config-version: 2
 
 profile: 'energy_analytics'
@@ -14,6 +14,18 @@ snapshot-paths: ["snapshots"]
 clean-targets:
   - "target"
   - "dbt_packages"
+
+vars:
+  # full local days covered by the source (it starts at 02:00 local on Jan 1, 2015)
+  first_day: '2015-01-02'
+  last_day: '2020-09-30'
+  # GME peak hours: weekdays, 08:00-20:00 local time
+  peak_first_hour: 8
+  peak_last_hour: 19
+
+seeds:
+  energy_analytics:
+    +schema: marts
 
 models:
   energy_analytics:

@@ -1,62 +1,169 @@
 version: 2
 
 models:
-  - name: dim_region
-    description: "One row per Italian region. Dimension table for the star schema."
+  - name: dim_zone
+    description: "Italian bidding zones (2015-2020 layout)."
+    config:
+      contract: {enforced: true}
     columns:
-      - name: region_key
-        description: "Surrogate key, hash of region_name."
-        tests:
-          - unique
-          - not_null
-      - name: region_name
-        tests:
-          - unique
-          - not_null
+      - name: zone_code
+        data_type: text
+        constraints: [{type: not_null}, {type: primary_key}]
+        data_tests: [unique, not_null]
+      - name: zone_name
+        data_type: text
+      - name: regions
+        data_type: text
+      - name: is_island
+        data_type: boolean
 
-  - name: fct_daily_regional_demand
-    description: >
-      Fact table, grain = one row per (reading_date, region_key, demand_period).
-      Powers the daily demand dashboard.
+  - name: dim_date
+    description: "Calendar of local days covered by the data."
     columns:
-      - name: region_key
-        tests:
+      - name: date_day
+        data_tests: [unique, not_null]
+      - name: hours_in_day
+        description: "23 on the spring DST switch, 25 in autumn, else 24."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [23, 24, 25]
+
+  - name: fct_zone_hourly
+    description: "One row per hour and zone. Incremental with a 7-day reprocessing window."
+    columns:
+      - name: zone_code
+        data_tests:
           - not_null
           - relationships:
               arguments:
-                to: ref('dim_region')
-                field: region_key
-
-      - name: reading_date
-        tests:
-          - not_null
-
-      - name: demand_period
-        tests:
-          - not_null
-          - accepted_values:
+                to: ref('dim_zone')
+                field: zone_code
+      - name: local_date
+        data_tests:
+          - relationships:
               arguments:
-                values: ['peak', 'off_peak']
-
-      - name: avg_demand_mw
-        tests:
+                to: ref('dim_date')
+                field: date_day
+      - name: load_mw
+        data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
-                inclusive: true
+                inclusive: false
+      - name: price_eur_mwh
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 3000
+      - name: demand_period
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [peak, off_peak]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ts_utc, zone_code]
 
-      - name: pct_missing_readings
-        tests:
+  - name: fct_zone_daily
+    description: "Daily load, generation, forecast accuracy and price per zone and demand period."
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: reading_date
+        data_type: date
+        constraints: [{type: not_null}]
+      - name: zone_code
+        data_type: text
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_code
+      - name: demand_period
+        data_type: text
+        constraints: [{type: not_null}]
+      - name: load_mwh
+        data_type: double precision
+      - name: avg_load_mw
+        data_type: double precision
+      - name: max_load_mw
+        data_type: double precision
+      - name: min_load_mw
+        data_type: double precision
+      - name: solar_mwh
+        data_type: double precision
+      - name: wind_mwh
+        data_type: double precision
+      - name: solar_wind_vs_load_pct
+        description: "Solar plus wind generation over the zone's own load. Goes over 100 in the South, which exports."
+        data_type: double precision
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: forecast_mape_pct
+        data_type: double precision
+      - name: avg_price_eur_mwh
+        data_type: double precision
+      - name: load_weighted_price_eur_mwh
+        data_type: double precision
+      - name: total_hours
+        data_type: bigint
+      - name: missing_load_hours
+        data_type: bigint
+      - name: pct_missing_load
+        data_type: double precision
+        data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
                 max_value: 100
-                inclusive: true
-
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
-            combination_of_columns:
-              - reading_date
-              - region_key
-              - demand_period
+            combination_of_columns: [reading_date, zone_code, demand_period]
+
+  - name: fct_forecast_accuracy_monthly
+    description: "Error of the TSO day-ahead load forecast per zone and month."
+    columns:
+      - name: mape_pct
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 50
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [month, zone_code]
+
+  - name: rpt_lockdown_2020
+    description: "Load in the spring 2020 lockdown against the same weeks of 2019, per zone and nationally."
+    columns:
+      - name: zone_code
+        data_tests: [unique, not_null]
+
+exposures:
+  - name: readme_figures
+    type: analysis
+    owner:
+      name: Saifeldeen Khaled
+    description: "Figures in the README, made by scripts/figures.py."
+    depends_on:
+      - ref('fct_zone_daily')
+      - ref('fct_forecast_accuracy_monthly')
+      - ref('rpt_lockdown_2020')
+
+  - name: metabase_dashboard
+    type: dashboard
+    owner:
+      name: Saifeldeen Khaled
+    description: "Metabase (docker compose) reading the marts schema."
+    depends_on:
+      - ref('fct_zone_daily')
+      - ref('dim_zone')
