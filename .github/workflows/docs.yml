@@ -51,14 +51,20 @@ jobs:
       - name: Install ingestion dependencies
         run: pip install -r ingestion/requirements.txt
 
-      - name: Generate synthetic data
-        run: python ingestion/generate_raw_data.py
+      - name: Cache the OPSD download
+        uses: actions/cache@v4
+        with:
+          path: ingestion/raw_data/opsd_time_series_60min_2020-10-06.csv
+          key: opsd-60min-2020-10-06
+
+      - name: Download and extract the Italian series
+        run: python ingestion/download_opsd.py
 
       - name: Load data into Postgres
         run: python ingestion/load_to_postgres.py
 
       - name: Install dbt
-        run: pip install dbt-core dbt-postgres
+        run: pip install "dbt-core>=1.10,<2" "dbt-postgres>=1.9,<2"
 
       - name: Set up dbt profile
         run: |
@@ -71,7 +77,9 @@ jobs:
 
       - name: Run dbt (build models so docs have real metadata)
         working-directory: dbt_project
-        run: dbt run
+        run: |
+          dbt seed
+          dbt run
 
       - name: Generate docs
         working-directory: dbt_project
